@@ -7,6 +7,7 @@ import { decodeHtml } from '@/lib/utils'
 import GalleryLightbox from './GalleryLightbox'
 import HeroCarousel from './HeroCarousel'
 import LayoutSection from './LayoutSection'
+import VideoSection from './VideoSection'
 import EnquireForm from './EnquireForm'
 
 // Generate static params for all projects
@@ -93,6 +94,7 @@ export default async function ProjectDetailPage(
     bankPartners?: string[];
     faqs?: { question: string; answer: string }[];
     layout?: string;
+    video?: string;
     seo?: {
       title?: string;
       description?: string;
@@ -298,6 +300,7 @@ export default async function ProjectDetailPage(
           <div className="flex items-center gap-8 overflow-x-auto">
             {[
               { id: 'overview', label: 'Overview' },
+              project.video ? { id: 'video', label: 'Video' } : null,
               project.layout ? { id: 'layout', label: 'Layout Plan' } : null,
               gallery.length > 0 ? { id: 'gallery', label: 'Gallery' } : null,
               amenities.length > 0 ? { id: 'amenities', label: 'Amenities' } : null,
@@ -386,6 +389,9 @@ export default async function ProjectDetailPage(
           </div>
         </div>
       </section>
+
+      {/* ── Video Walkthrough ───────────────────────────── */}
+      {project.video && <VideoSection video={project.video} name={project.name} />}
 
       {/* ── Project Layout ──────────────────────────────── */}
       {project.layout && (

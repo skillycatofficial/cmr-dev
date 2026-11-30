@@ -10,6 +10,7 @@ const projectLinks = [
   { label: 'Alvina Harmony',        href: '/projects/alvina-harmony' },
   { label: 'Aiza Harmony',          href: '/projects/aiza-harmony' },
   { label: 'Aina Harmony',          href: '/projects/aina-harmony' },
+  { label: 'Aina Harmony Phase 2',  href: '/projects/aina-harmony-phase-2' },
   { label: 'Anna Harmony',          href: '/projects/anna-harmony' },
   { label: 'Anna Haven',            href: '/projects/anna-haven' },
   { label: 'Alvina Haven',          href: '/projects/alvina-haven' },

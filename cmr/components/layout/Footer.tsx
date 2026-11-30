@@ -123,6 +123,7 @@ const FooterSection = ({ title, links }: { title: string, links: { label: string
 interface FooterProjectInfo {
   villaCount?: string
   district?: string
+  subLocation?: string
 }
 
 // Sentinel group key for projects whose district hasn't resolved yet (or has none) —
@@ -153,7 +154,16 @@ export default function Footer() {
             sub_location: p.sub_location ? String(p.sub_location) : undefined,
             location: p.location ? String(p.location) : undefined,
           })
-          info[slug] = { villaCount: villaCount ? String(villaCount) : undefined, district: district || undefined }
+          // Sub-location: explicit WP field, else the first part of "Sub, District" location
+          const rawSub = p.sub_location ? String(p.sub_location).trim() : ''
+          const locParts = (p.location ? String(p.location) : '').split(',').map((x) => x.trim()).filter(Boolean)
+          const fallbackSub = locParts.length > 1 ? locParts.slice(0, -1).join(', ') : ''
+          const subLocation = (rawSub || fallbackSub).replace(/&amp;/g, '&')
+          info[slug] = {
+            villaCount: villaCount ? String(villaCount) : undefined,
+            district: district || undefined,
+            subLocation: subLocation && subLocation !== district ? subLocation : undefined,
+          }
         }
         setProjectInfo(info)
       })
@@ -168,8 +178,9 @@ export default function Footer() {
     const indexByDistrict = new Map<string, number>()
     for (const link of projectLinks) {
       const slug = link.href.split('/').filter(Boolean).pop() || ''
-      const { villaCount, district } = projectInfo[slug] || {}
-      const label = villaCount ? `${link.label} (${villaCount} Villas)` : link.label
+      const { villaCount, district, subLocation } = projectInfo[slug] || {}
+      const name = subLocation ? `${link.label} – ${subLocation}` : link.label
+      const label = villaCount ? `${name} (${villaCount} Villas)` : name
       const groupKey = district || UNGROUPED
       if (!indexByDistrict.has(groupKey)) {
         indexByDistrict.set(groupKey, groups.length)
@@ -192,7 +203,7 @@ export default function Footer() {
 
       {/* ── Main footer grid ──────────────────────────────── */}
       <div className="px-section py-14 md:py-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-x-4 gap-y-10 lg:gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-[1.4fr_1.6fr_0.9fr_0.9fr_0.9fr] gap-x-4 gap-y-10 lg:gap-8">
 
           {/* Brand column */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1 border-b border-brand-ivory/10 lg:border-none pb-10 lg:pb-0">
@@ -256,20 +267,20 @@ export default function Footer() {
             <div className="font-body text-brand-gold text-label tracking-[0.3em] uppercase mb-5">
               Our Projects
             </div>
-            <div className="space-y-4">
+            <div className="space-y-8">
               {projectsByDistrict.map((group) => (
                 <div key={group.district}>
                   {group.district !== UNGROUPED && (
-                    <div className="font-body text-brand-gold text-[12.5px] font-bold tracking-[0.15em] uppercase border-b border-brand-ivory/15 pb-1.5 mb-2">
+                    <div className="font-body text-brand-gold text-[12.5px] font-bold tracking-[0.15em] uppercase border-b border-brand-ivory/15 pb-2 mb-4">
                       {group.district}
                     </div>
                   )}
-                  <ul className="space-y-2">
+                  <ul className="space-y-3.5">
                     {group.projects.map((p) => (
                       <li key={p.href}>
                         <Link
                           href={p.href}
-                          className="font-body text-brand-ivory/50 hover:text-brand-ivory text-ui transition-colors duration-200"
+                          className="font-body text-brand-ivory/50 hover:text-brand-ivory text-ui leading-snug transition-colors duration-200"
                         >
                           {p.label}
                         </Link>
